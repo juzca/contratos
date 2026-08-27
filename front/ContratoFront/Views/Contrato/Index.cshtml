@@ -1,0 +1,94 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model IEnumerable<ContratoFront.Models.ContratoModel>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Gestión y Control de Contratos</h2>
+        <a asp-action="Crear" class="btn btn-primary">+ Registrar Contrato</a>
+    </div>
+
+    <form method="get" class="card card-body bg-light mb-4">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Proveedor</label>
+                <input type="text" name="proveedor" class="form-control" placeholder="Buscar..." value="@Context.Request.Query["proveedor"]">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">-- Todos --</option>
+                    <option value="1">Activo</option>
+                    <option value="2">Por Vencer</option>
+                    <option value="3">Vencido</option>
+                    <option value="4">Inactivo</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Desde</label>
+                <input type="date" name="desde" class="form-control" value="@Context.Request.Query["desde"]">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hasta</label>
+                <input type="date" name="hasta" class="form-control" value="@Context.Request.Query["hasta"]">
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-secondary w-100">Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-dark">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover border align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Proveedor</th>
+                    <th>Monto</th>
+                    <th>Inicio</th>
+                    <th>Vencimiento</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    string badge = item.Estado switch
+                    {
+                        1 => "bg-success",
+                        2 => "bg-warning text-dark",
+                        3 => "bg-danger",
+                        _ => "bg-secondary"
+                    };
+
+                    string textoEstado = item.Estado switch
+                    {
+                        1 => "Activo",
+                        2 => "Por Vencer (<30d)",
+                        3 => "Vencido",
+                        _ => "Inactivo"
+                    };
+
+                    <tr>
+                        <td class="fw-bold">@item.Proveedor</td>
+                        <td>$@item.Monto.ToString("N2")</td>
+                        <td>@item.FechaInicio.ToString("dd/MM/yyyy")</td>
+                        <td>@item.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge @badge fs-6">@textoEstado</span></td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.RutaArchivo))
+                            {
+                                <a asp-action="Descargar" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i> Descargar PDF
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

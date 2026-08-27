@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../../front/ContratoFront/ContratoFront.csproj" />
+  <Project Path="Contrato.csproj" />
+</Solution>
